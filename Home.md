@@ -5,7 +5,7 @@
 * [socket.io](https://socket.io/) - nodejs编写的websocket框架，提供后端的socket server和前端的socket client，在stf中主要用于前后端消息传递。
 * [protobuf](https://github.com/google/protobuf) - 消息交换协议，主要负责对消息序列化和反序列化，同时也起到压缩消息数据大小的作用。
 ### 二、消息架构
-
+![官方消息架构图](https://github.com/Hao8816/stf/blob/master/vendor/images/main.jpg)
 ### 三、消息模块
 由于stf基本各个模块之间都有消息流通，我们先来看看几个主要流通消息的模块
 * [processor模块](https://github.com/openstf/stf/blob/master/lib/units/processor/index.js) 主要负责(app)前端消息和(dec)设备消息之间的转换。
