@@ -8,7 +8,7 @@
 ![官方消息架构图](https://github.com/Hao8816/stf/blob/master/vendor/images/main.jpg)
 ### 三、消息模块
 由于stf基本各个模块之间都有消息流通，我们先来看看几个主要流通消息的模块
-* [processor模块](https://github.com/openstf/stf/blob/master/lib/units/processor/index.js) 主要负责(app)前端消息和(dec)设备消息之间的转换。
+* [processor模块](https://github.com/openstf/stf/blob/master/lib/units/processor/index.js) 主要负责(app)前端消息和(dev)设备消息之间的转换。
 ```
 // app收到消息，会传给dev处理一下
 appDealer.on('message', function(channel, data) {
