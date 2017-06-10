@@ -34,9 +34,16 @@ devDealer.on('message', wirerouter()
     })
 })
 ```
-* [provider模块](https://github.com/openstf/stf/blob/master/lib/units/provider/index.js)
+* [provider模块](https://github.com/openstf/stf/blob/master/lib/units/provider/index.js) 通过adb连接设备，创建worker监听设备状态的改变
+
 ```
-// Tell others we found a device
+// 接受到设备注册消息
+sub.on('message', wirerouter()
+    .on(wire.DeviceRegisteredMessage, function(channel, message) {
+        flippedTracker.emit(message.serial, 'register')
+   }).handler()
+)
+// 发现设备消息
 push.send([
     wireutil.global
     , wireutil.envelope(new wire.DeviceIntroductionMessage(
@@ -49,7 +56,29 @@ push.send([
     ))
 ])
 ```
-* [reaper模块](https://github.com/openstf/stf/blob/master/lib/units/reaper/index.js)
+* [device模块](https://github.com/openstf/stf/blob/master/lib/units/device/index.js) 
+```
+./units/device/support/push.js  //  发送消息
+./units/device/support/sub.js   //  接受消息
+至于为什么要使用 push来发送消息，sub来接受消息，我猜测
+
+provider(device)组件 在启动的时候是显式绑定了 push 和 pull 的 end point 地址的，但 Trixdev 和 processor 并没有显式绑定 provider，Tridev 不知道 provider 在哪，或者说不知道哪个设备挂在哪个 provider 上了
+所以只好广播出去，让 provider 自己来认领设备。
+
+```
+* [reaper模块](https://github.com/openstf/stf/blob/master/lib/units/reaper/index.js) 主要管理设备的ttlset，当ttlset改变的时候，管理设备心跳信息和设备的状态。
+```
+.on(wire.DeviceIntroductionMessage, function(channel, message) {
+    ttlset.drop(message.serial, TtlSet.SILENT)
+    ttlset.bump(message.serial, Date.now())
+})
+.on(wire.DeviceHeartbeatMessage, function(channel, message) {
+    ttlset.bump(message.serial, Date.now())
+})
+.on(wire.DeviceAbsentMessage, function(channel, message) {
+    ttlset.drop(message.serial, TtlSet.SILENT)
+})
+```
 * [websocket模块](https://github.com/openstf/stf/blob/master/lib/units/websocket/index.js)
 * [control-service.js](https://github.com/openstf/stf/blob/master/res/app/components/stf/control/control-service.js)
 
