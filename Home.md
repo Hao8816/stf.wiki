@@ -79,8 +79,28 @@ provider(device)组件 在启动的时候是显式绑定了 push 和 pull 的 en
     ttlset.drop(message.serial, TtlSet.SILENT)
 })
 ```
-* [websocket模块](https://github.com/openstf/stf/blob/master/lib/units/websocket/index.js)
+* [websocket模块](https://github.com/openstf/stf/blob/master/lib/units/websocket/index.js) 主要负责和前端的socket.io 连接，将processor里面的消息映射到前端。
+```
+.on(wire.DeviceIntroductionMessage, function (channel, message) {
+    socket.emit('device.add', {
+          important: true
+          , data: {
+              serial: message.serial
+            , present: false
+            , provider: message.provider
+            , owner: null
+            , status: message.status
+            , ready: false
+            , reverseForwards: []
+        }
+    })
+})
+```
 * [control-service.js](https://github.com/openstf/stf/blob/master/res/app/components/stf/control/control-service.js)
+```
+
+```
+
 
 ### 四、消息流程
 
