@@ -98,7 +98,15 @@ provider(device)组件 在启动的时候是显式绑定了 push 和 pull 的 en
 ```
 * [control-service.js](https://github.com/openstf/stf/blob/master/res/app/components/stf/control/control-service.js)
 ```
+function sendOneWay(action, data) {
+    socket.emit(action, channel, data)
+}
 
+function sendTwoWay(action, data) {
+   var tx = TransactionService.create(target)
+   socket.emit(action, channel, tx.channel, data)
+   return tx.promise
+}
 ```
 
 
