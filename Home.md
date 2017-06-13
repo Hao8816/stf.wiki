@@ -81,6 +81,7 @@ provider(device)组件 在启动的时候是显式绑定了 push 和 pull 的 en
 ```
 * [websocket模块](https://github.com/openstf/stf/blob/master/lib/units/websocket/index.js) 主要负责和前端的socket.io 连接，将processor里面的消息映射到前端。
 ```
+// 将设备添加消息传递到前端
 .on(wire.DeviceIntroductionMessage, function (channel, message) {
     socket.emit('device.add', {
           important: true
@@ -98,18 +99,29 @@ provider(device)组件 在启动的时候是显式绑定了 push 和 pull 的 en
 ```
 * [control-service.js](https://github.com/openstf/stf/blob/master/res/app/components/stf/control/control-service.js)
 ```
+// 发送普通的消息
 function sendOneWay(action, data) {
     socket.emit(action, channel, data)
 }
-
+// 发送带回掉函数的消息
 function sendTwoWay(action, data) {
    var tx = TransactionService.create(target)
    socket.emit(action, channel, tx.channel, data)
    return tx.promise
 }
+// 设备重启操作
+this.reboot = function() {
+   return sendTwoWay('device.reboot')
+}
 ```
-
-
+* [device-service.js](https://github.com/openstf/stf/blob/master/res/app/components/stf/device/device-service.js)
+```
+// 监听设备状态信息
+var scopedSocket = socket.scoped($scope)
+scopedSocket.on('device.add', addListener)
+scopedSocket.on('device.remove', changeListener)
+scopedSocket.on('device.change', changeListener)
+```
 ### 四、消息流程
 
 
