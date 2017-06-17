@@ -5,6 +5,20 @@
 * [socket.io](https://socket.io/) - nodejs编写的websocket框架，提供后端的socket server和前端的socket client，在stf中主要用于前后端消息传递。
 * [protobuf](https://github.com/google/protobuf) - 消息交换协议，主要负责对消息序列化和反序列化，同时也起到压缩消息数据大小的作用。
 ### 二、消息架构
+stf在消息架构上的设计，解决了N个用户和M个设备之间的通信的问题。
+1. 在app和dev之间有triproxy，所有的消息都会经过processor处理。
+2. triproxy通过pull接受接受到app模块push出来的消息，然后pub出去，dev如果订阅了次类型的消息，就可以通过sub获取到。
+3. 同样的道理，dev模块push出来的消息，也会被app模块通过sub获取到。
+4. 系统初始化的时候，打印信息如下：
+```
+INF/triproxy 27371 [app001] PUB socket bound on tcp://127.0.0.1:7111
+INF/triproxy 27371 [app001] DEALER socket bound on tcp://127.0.0.1:7112
+INF/triproxy 27371 [app001] PULL socket bound on tcp://127.0.0.1:7113
+INF/triproxy 27372 [dev001] PUB socket bound on tcp://127.0.0.1:7114
+INF/triproxy 27372 [dev001] DEALER socket bound on tcp://127.0.0.1:7115
+INF/triproxy 27372 [dev001] PULL socket bound on tcp://127.0.0.1:7116
+```
+
 ![官方消息架构图](https://github.com/Hao8816/stf/blob/master/vendor/images/main.jpg)
 ### 三、消息模块
 由于stf基本各个模块之间都有消息流通，我们先来看看几个主要流通消息的模块
@@ -56,15 +70,10 @@ push.send([
     ))
 ])
 ```
-* [device模块](https://github.com/openstf/stf/blob/master/lib/units/device/index.js) 
+* [device模块](https://github.com/openstf/stf/blob/master/lib/units/device/index.js) 主要负责处理和设备相关的操作，同时和processor通信。通过push消息到triproxy处理，triproxy通过dealer将消息分发到processor处理。
 ```
 ./units/device/support/push.js  //  发送消息
 ./units/device/support/sub.js   //  接受消息
-至于为什么要使用 push来发送消息，sub来接受消息，我猜测
-
-provider(device)组件 在启动的时候是显式绑定了 push 和 pull 的 end point 地址的，但 Trixdev 和 processor 并没有显式绑定 provider，Tridev 不知道 provider 在哪，或者说不知道哪个设备挂在哪个 provider 上了
-所以只好广播出去，让 provider 自己来认领设备。
-
 ```
 * [reaper模块](https://github.com/openstf/stf/blob/master/lib/units/reaper/index.js) 主要管理设备的ttlset，当ttlset改变的时候，管理设备心跳信息和设备的状态。
 ```
