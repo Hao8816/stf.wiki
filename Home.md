@@ -4,14 +4,39 @@
 > [zeromq](http://zeromq.org/) - 堪称史上最快的消息队列，在stf中主要用于消息的路由，分发，各模块之间传递。
 * stf中使用到zeromq中消息模式有下面几种 :
 ```
-push-pull:
+push-pull: push/pull是单向模式，消息只能由push端发出，由pull端进行拉取。
 
-publish-subscribe:
+publish-subscribe: 这属于发布订阅模式。与push-pull所不同的，pub会向所有已经连接的sub发消息，如果没有sub连接，消息会被丢弃。
 
-dealer-router:
+dealer-router: dealer/router是路由模式，适用于有多个发送端和多个接收端的情况，这样可以实现负载均衡。
 ```
 > [socket.io](https://socket.io/) - nodejs编写的websocket框架，提供后端的socket server和前端的socket client，在stf中主要用于前后端消息传递。
+```
+// 后端部分
+var server = http.createServer()
+  var io = socketio.listen(server, {
+    serveClient: false
+    , transports: ['websocket']
+  })
+
+// 前端部分
+var socket = io(websocketUrl, {
+    reconnection: false, transports: ['websocket']
+  })
+```
 > [protobuf](https://github.com/google/protobuf) - 消息交换协议，主要负责对消息序列化和反序列化，同时也起到压缩消息数据大小的作用。
+```
+// 日志消息结构
+message DeviceLogMessage {
+  required string serial = 1;
+  required double timestamp = 2;
+  required uint32 priority = 3;
+  required string tag = 4;
+  required uint32 pid = 5;
+  required string message = 6;
+  required string identifier = 7;
+}
+```
 ### 二、消息架构
 stf在消息架构上的设计，解决了N个用户和M个设备之间的通信的问题。
 1. 在app和dev之间有triproxy，所有的消息都会经过processor处理。
