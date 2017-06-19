@@ -1,9 +1,17 @@
 # 浅析STF消息系统
 ### 一、基础知识 
-最近两个月一直在接触stf项目，自己也尝试在stf的基础上，扩展自己需要的功能。
-* [zeromq](http://zeromq.org/) - 堪称史上最快的消息队列，在stf中主要用于消息的路由，分发，各模块之间传递。
-* [socket.io](https://socket.io/) - nodejs编写的websocket框架，提供后端的socket server和前端的socket client，在stf中主要用于前后端消息传递。
-* [protobuf](https://github.com/google/protobuf) - 消息交换协议，主要负责对消息序列化和反序列化，同时也起到压缩消息数据大小的作用。
+一开始接触stf项目的时候，就对stf的消息系统产生了兴趣。整个系统各个模块消息繁多，错综复杂，感觉无从下手。经过多天的学习和了解，每走一步，思路愈加清晰，真是应证了“山重水复疑无路，柳暗花明又一村”这句诗。在不断的了解stf的过程中，自己也尝试在stf的基础上，扩展自己需要的功能。下面就来谈谈我的一些经验，想了解stf消息系统，首先我们需要了解如下知识：
+> [zeromq](http://zeromq.org/) - 堪称史上最快的消息队列，在stf中主要用于消息的路由，分发，各模块之间传递。
+* stf中使用到zeromq中消息模式有下面几种 :
+```
+push-pull:
+
+publish-subscribe:
+
+dealer-router:
+```
+> [socket.io](https://socket.io/) - nodejs编写的websocket框架，提供后端的socket server和前端的socket client，在stf中主要用于前后端消息传递。
+> [protobuf](https://github.com/google/protobuf) - 消息交换协议，主要负责对消息序列化和反序列化，同时也起到压缩消息数据大小的作用。
 ### 二、消息架构
 stf在消息架构上的设计，解决了N个用户和M个设备之间的通信的问题。
 1. 在app和dev之间有triproxy，所有的消息都会经过processor处理。
