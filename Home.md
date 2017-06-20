@@ -6,7 +6,7 @@
 ```
 push-pull: push/pull是单向模式，消息只能由push端发出，由pull端进行拉取。
 
-publish-subscribe: 这属于发布订阅模式。与push-pull所不同的，pub会向所有已经连接的sub发消息，如果没有sub连接，消息会被丢弃。
+publish-subscribe: 这属于发布订阅模式，pub会向所有已经连接的sub发消息，如果没有sub连接，消息会被丢弃。
 
 dealer-router: dealer/router是路由模式，适用于有多个发送端和多个接收端的情况，这样可以实现负载均衡。
 ```
@@ -39,6 +39,9 @@ message DeviceLogMessage {
 ```
 ### 二、消息架构
 stf在消息架构上的设计，解决了N个用户和M个设备之间的通信的问题。
+##### 官方消息架构图
+![官方消息架构图](https://github.com/Hao8816/stf/blob/master/vendor/images/main.jpg)
+> 下面来讲讲我对这个图的理解：
 1. 在app和dev之间有triproxy，所有的消息都会经过processor处理。
 2. triproxy通过pull接受接受到app模块push出来的消息，然后pub出去，dev如果订阅了次类型的消息，就可以通过sub获取到。
 3. 同样的道理，dev模块push出来的消息，也会被app模块通过sub获取到。
@@ -52,7 +55,6 @@ INF/triproxy 27372 [dev001] DEALER socket bound on tcp://127.0.0.1:7115
 INF/triproxy 27372 [dev001] PULL socket bound on tcp://127.0.0.1:7116
 ```
 
-![官方消息架构图](https://github.com/Hao8816/stf/blob/master/vendor/images/main.jpg)
 ### 三、消息模块
 由于stf基本各个模块之间都有消息流通，我们先来看看几个主要流通消息的模块
 * [processor模块](https://github.com/openstf/stf/blob/master/lib/units/processor/index.js) 主要负责(app)前端消息和(dev)设备消息之间的转换。
