@@ -40,9 +40,14 @@ message DeviceLogMessage {
 ### 二、消息架构
 stf在消息架构上的设计，解决了N个用户和M个设备之间的通信的问题。
 ##### 官方消息架构图
-![官方消息架构图](https://github.com/Hao8816/stf/blob/master/vendor/images/main.jpg)
-> 下面来讲讲我对这个图的理解：
-1. 在app和dev之间有triproxy，所有的消息都会经过processor处理。
+![官方消息架构图](https://github.com/Hao8816/stf/blob/master/vendor/main.jpg)
+* 下面来讲讲我对这个图的理解：
+1. 在APP端和Processors之间存在一个triproxy，它的作用如下图所示：
+![APP](https://github.com/Hao8816/stf/blob/master/vendor/app.png)
+
+2. 在DEV端和Processors之间也存在一个triproxy，它的作用如下图所示：
+![DEV](https://github.com/Hao8816/stf/blob/master/vendor/dev.png)
+
 2. triproxy通过pull接受接受到app模块push出来的消息，然后pub出去，dev如果订阅了次类型的消息，就可以通过sub获取到。
 3. 同样的道理，dev模块push出来的消息，也会被app模块通过sub获取到。
 4. 系统初始化的时候，打印信息如下：
