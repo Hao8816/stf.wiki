@@ -48,6 +48,9 @@ stf在消息架构上的设计，解决了N个用户和M个设备之间的通信
 2. 在DEV端和Processors之间也存在一个triproxy，它的作用如下图所示：
 ![DEV](https://github.com/Hao8816/stf/blob/master/vendor/dev.png)
 
+3. APP端和DEV端之间的消息都要经过processor，它的作用如下图所示：
+![DEV](https://github.com/Hao8816/stf/blob/master/vendor/processor.png)
+
 2. triproxy通过pull接受接受到app模块push出来的消息，然后pub出去，dev如果订阅了次类型的消息，就可以通过sub获取到。
 3. 同样的道理，dev模块push出来的消息，也会被app模块通过sub获取到。
 4. 系统初始化的时候，打印信息如下：
