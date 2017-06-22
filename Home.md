@@ -116,19 +116,7 @@ push.send([
 ./units/device/support/push.js  //  发送消息
 ./units/device/support/sub.js   //  接受消息
 ```
-* [reaper模块](https://github.com/openstf/stf/blob/master/lib/units/reaper/index.js) 主要管理设备的ttlset，当ttlset改变的时候，管理设备心跳信息和设备的状态。
-```
-.on(wire.DeviceIntroductionMessage, function(channel, message) {
-    ttlset.drop(message.serial, TtlSet.SILENT)
-    ttlset.bump(message.serial, Date.now())
-})
-.on(wire.DeviceHeartbeatMessage, function(channel, message) {
-    ttlset.bump(message.serial, Date.now())
-})
-.on(wire.DeviceAbsentMessage, function(channel, message) {
-    ttlset.drop(message.serial, TtlSet.SILENT)
-})
-```
+
 * [websocket模块](https://github.com/openstf/stf/blob/master/lib/units/websocket/index.js) 主要负责和前端的socket.io 连接，将processor里面的消息映射到前端。
 ```
 // 将设备添加消息传递到前端
@@ -163,6 +151,19 @@ function sendTwoWay(action, data) {
 this.reboot = function() {
    return sendTwoWay('device.reboot')
 }
+```
+* [reaper模块](https://github.com/openstf/stf/blob/master/lib/units/reaper/index.js) 主要管理设备的ttlset，当ttlset改变的时候，管理设备心跳信息和设备的状态。
+```
+.on(wire.DeviceIntroductionMessage, function(channel, message) {
+    ttlset.drop(message.serial, TtlSet.SILENT)
+    ttlset.bump(message.serial, Date.now())
+})
+.on(wire.DeviceHeartbeatMessage, function(channel, message) {
+    ttlset.bump(message.serial, Date.now())
+})
+.on(wire.DeviceAbsentMessage, function(channel, message) {
+    ttlset.drop(message.serial, TtlSet.SILENT)
+})
 ```
 * [device-service.js](https://github.com/openstf/stf/blob/master/res/app/components/stf/device/device-service.js) 
 ```
