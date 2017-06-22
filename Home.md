@@ -51,9 +51,7 @@ stf在消息架构上的设计，解决了N个用户和M个设备之间的通信
 3. APP端和DEV端之间的消息都要经过processor，它的作用如下图所示：
 ![DEV](https://github.com/Hao8816/stf/blob/master/vendor/processor.png)
 
-2. triproxy通过pull接受接受到app模块push出来的消息，然后pub出去，dev如果订阅了次类型的消息，就可以通过sub获取到。
-3. 同样的道理，dev模块push出来的消息，也会被app模块通过sub获取到。
-4. 系统初始化的时候，打印信息如下：
+系统初始化的时候，打印信息如下：
 ```
 INF/triproxy 27371 [app001] PUB socket bound on tcp://127.0.0.1:7111
 INF/triproxy 27371 [app001] DEALER socket bound on tcp://127.0.0.1:7112
@@ -65,7 +63,7 @@ INF/triproxy 27372 [dev001] PULL socket bound on tcp://127.0.0.1:7116
 
 ### 三、消息模块
 由于stf基本各个模块之间都有消息流通，我们先来看看几个主要流通消息的模块
-* [processor模块](https://github.com/openstf/stf/blob/master/lib/units/processor/index.js) 主要负责(app)前端消息和(dev)设备消息之间的转换。
+* [processor模块](https://github.com/openstf/stf/blob/master/lib/units/processor/index.js) 主要负责(app)前端消息和(dev)设备消息的处理，stf提供了processor水平扩展的方式，通过zeromq的dealer/router路由模式来实现负载均衡，保证了消息高效快速的处理。stf中大部分消息都会经过processor处理，在processor中也可以做一些数据库操作，如果想自己扩展一些功能，涉及到操作数据库的情况，也建议写到processor中来处理，虽然nodejs是异步IO，但是如果IO操作过多并且耗时，也会影响系统的吞吐量，但是如果使用多进程来处理，不仅能充分发挥多核cpu的优势，也能提供对消息的处理能力。
 ```
 // app收到消息，会传给dev处理一下
 appDealer.on('message', function(channel, data) {
@@ -91,7 +89,7 @@ devDealer.on('message', wirerouter()
     })
 })
 ```
-* [provider模块](https://github.com/openstf/stf/blob/master/lib/units/provider/index.js) 通过adb连接设备，创建worker监听设备状态的改变
+* [provider模块](https://github.com/openstf/stf/blob/master/lib/units/provider/index.js) 通过adb和设备建立连接，创建worker监听设备状态的改变，和provider模块直接打交道的就是device模块。
 
 ```
 // 接受到设备注册消息
@@ -166,7 +164,7 @@ this.reboot = function() {
    return sendTwoWay('device.reboot')
 }
 ```
-* [device-service.js](https://github.com/openstf/stf/blob/master/res/app/components/stf/device/device-service.js)
+* [device-service.js](https://github.com/openstf/stf/blob/master/res/app/components/stf/device/device-service.js) 
 ```
 // 监听设备状态信息
 var scopedSocket = socket.scoped($scope)
