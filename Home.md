@@ -1,15 +1,17 @@
 # 浅析STF消息系统
 ### 一、基础知识 
 一开始接触stf项目的时候，就对stf的消息系统产生了兴趣。整个系统各个模块消息繁多，错综复杂，感觉无从下手。经过多天的学习和了解，每走一步，思路愈加清晰，真是应证了“山重水复疑无路，柳暗花明又一村”这句诗。在不断的了解stf的过程中，自己也尝试在stf的基础上，扩展自己需要的功能。下面就来谈谈我的一些经验，想了解stf消息系统，首先我们需要了解如下知识：
-> [zeromq](http://zeromq.org/) - 堪称史上最快的消息队列，在stf中主要用于消息的路由，分发，各模块之间传递。
-* stf中使用到zeromq中消息模式有下面几种 :
-```
-push-pull: push/pull是单向模式，消息只能由push端发出，由pull端进行拉取。
+> [zeromq](http://zeromq.org/) - 堪称史上最快的消息队列，在stf中主要用于消息的路由，分发，各模块之间传递。stf中使用到zeromq中消息模式有下面几种 :
+* push-pull: push/pull是单向模式，消息只能由push端发出，由pull端进行拉取。
 
-publish-subscribe: 这属于发布订阅模式，pub会向所有已经连接的sub发消息，如果没有sub连接，消息会被丢弃。
+![官方结构图](https://github.com/imatix/zguide/raw/master/images/fig5.png)
+* publish-subscribe: 这属于发布订阅模式，pub会向所有已经连接的sub发消息，如果没有sub连接，消息会被丢弃。
 
-dealer-router: dealer/router是路由模式，适用于有多个发送端和多个接收端的情况，这样可以实现负载均衡。
-```
+![官方结构图](https://github.com/imatix/zguide/raw/master/images/fig4.png)
+
+* dealer-router: dealer/router是路由模式，适用于有多个发送端和多个接收端的情况，这样可以实现负载均衡。
+
+![官方结构图](https://github.com/imatix/zguide/raw/master/images/fig38.png)
 > [socket.io](https://socket.io/) - nodejs编写的websocket框架，提供后端的socket server和前端的socket client，在stf中主要用于前后端消息传递。
 ```
 // 后端部分
@@ -117,7 +119,7 @@ push.send([
 ./units/device/support/sub.js   //  接受消息
 ```
 
-* [websocket模块](https://github.com/openstf/stf/blob/master/lib/units/websocket/index.js) 主要负责和前端的socket.io 连接，将processor里面的消息映射到前端。
+* [websocket模块](https://github.com/openstf/stf/blob/master/lib/units/websocket/index.js) 主要负责和前端的socket.io 连接，将processor里面的消息映射到前端。前端socket.io client接受到消息之后，做相应的渲染操作。下面的这个DeviceIntroductionMessage映射到前端就是device.add的消息，前端收到device.add消息之后，会设备列表渲染新加入的设备信息。
 ```
 // 将设备添加消息传递到前端
 .on(wire.DeviceIntroductionMessage, function (channel, message) {
@@ -135,7 +137,7 @@ push.send([
     })
 })
 ```
-* [control-service.js](https://github.com/openstf/stf/blob/master/res/app/components/stf/control/control-service.js)
+* [control-service.js](https://github.com/openstf/stf/blob/master/res/app/components/stf/control/control-service.js) 主要为前端向websocket发送消息提供方法，sendOneWay向指定的channel发送消息，消息到websocket之后，将会push出去，交给processor处理。sendTwoWay这个时候就有两个channel，channel同样是为了发消息所用，tx.channel会在消息处理之后，按照这个channel返回消息，告诉消息的发送者，消息处理完成。就像给快递单子一样，一个收件人地址，一个发件人地址，收件人收到快递之后，如果想回复寄件人，只需要按照寄件人提供的地址回复就行。
 ```
 // 发送普通的消息
 function sendOneWay(action, data) {
@@ -165,7 +167,7 @@ this.reboot = function() {
     ttlset.drop(message.serial, TtlSet.SILENT)
 })
 ```
-* [device-service.js](https://github.com/openstf/stf/blob/master/res/app/components/stf/device/device-service.js) 
+* [device-service.js](https://github.com/openstf/stf/blob/master/res/app/components/stf/device/device-service.js) 和后端reaper模块相对应，当后端的设备状态改变的时候，前端接受到这些消息，并在这里对应的处理。
 ```
 // 监听设备状态信息
 var scopedSocket = socket.scoped($scope)
@@ -173,10 +175,7 @@ scopedSocket.on('device.add', addListener)
 scopedSocket.on('device.remove', changeListener)
 scopedSocket.on('device.change', changeListener)
 ```
-### 四、消息流程
-
-
-### 五、扩展消息
+### 四、扩展消息
 
 
 ### 六、总结
