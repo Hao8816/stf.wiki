@@ -179,3 +179,4 @@ scopedSocket.on('device.change', changeListener)
 
 
 ### 六、总结
+以上为本人对stf消息系统的一些认识，还在不断的深入学习stf，希望和大家多交流！
