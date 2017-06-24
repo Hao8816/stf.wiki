@@ -178,6 +178,28 @@ scopedSocket.on('device.change', changeListener)
 ### 四、扩展消息
 下面就来开始的我stf功能定制环节，首先show一下我定制的界面，如图所示：
 ![测试界面图](https://github.com/Hao8816/stf/blob/master/vendor/test.png)
+1. 在control-service.js 中添加发送测试消息到websocket的操作
+```
+// 点击开始测试消息
+this.startTest = function(test) {
+    return sendOneWay('startTest', test)
+}
+// 点击停止测试消息
+this.stopTest = function(test) {
+    return sendOneWay('stopTest',{
+        id : test.id
+    })
+}
+```
+2. 在websocket.js 中添加前端消息处理的操作
+```
+// 接受开始测试的消息
+.on('startTest', function (channel, data) {
+    dbapi.saveTest(serial, tester)
+})
+3. 在api.js 中添加db操作
+```
+
 
 
 
