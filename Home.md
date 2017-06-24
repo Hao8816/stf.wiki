@@ -197,11 +197,46 @@ this.stopTest = function(test) {
 .on('startTest', function (channel, data) {
     dbapi.saveTest(serial, tester)
 })
+// 接受结束测试消息
+.on('stopTest', function (channel, data) {
+    log.info('Stop test', data)
+})
+```
 3. 在api.js 中添加db操作
 ```
-
-
-
+// 数据库中测试信息的更新和保存
+dbapi.saveTest = function(serial, test){
+  return db.run(r.table('testing').get(test.id).update({
+     end: test.endTime
+    , status: test.status
+  }))
+    .then(function(stats) {
+      if (stats.replaced === 0 && stats.unchanged === 0) {
+        return db.run(r.table('testing').insert({
+          id: test.id
+          ,group: test.groupId
+          , name: test.name
+          , scenario: test.scenario
+          , name: test.name
+          , user: test.user
+          , serial: serial
+          , start: test.startTime
+          , end: test.endTime
+          , status: test.status
+          , package: test.package
+          , commands: test.commands
+          , pid: test.pid||"undefined"
+          , model: test.model
+          , manufacturer: test.manufacturer
+          , version: test.version
+          , display: test.display
+          , logcat:  test.logcat || ""
+        }))
+      }
+      return stats
+    })
+}
+```
 
 ### 六、总结
 以上为本人对stf消息系统的一些认识，还在不断的深入学习stf，希望和大家多交流！
