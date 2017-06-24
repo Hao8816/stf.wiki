@@ -176,6 +176,9 @@ scopedSocket.on('device.remove', changeListener)
 scopedSocket.on('device.change', changeListener)
 ```
 ### 四、扩展消息
+下面就来开始的我stf功能定制环节，首先show一下我定制的界面，如图所示：
+![测试界面图](https://github.com/Hao8816/stf/blob/master/vendor/test.png)
+
 
 
 ### 六、总结
